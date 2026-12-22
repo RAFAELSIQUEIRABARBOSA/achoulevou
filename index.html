@@ -35,6 +35,9 @@ a.btn{background:var(--amarelo);color:var(--tinta);box-shadow:0 4px 0 #c9a90f}
 a.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #c9a90f}
 a.btn:focus-visible{outline:3px solid var(--roxo);outline-offset:2px}
 span.btn{background:#eee8f7;color:var(--suave);font-weight:700;font-size:15px}
+button.copiar{width:100%;margin-top:8px;min-height:42px;border-radius:12px;border:2px solid var(--roxo);background:#fff;color:var(--roxo);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+button.copiar:focus-visible{outline:3px solid var(--roxo);outline-offset:2px}
+button.copiar.ok{background:var(--roxo);color:#fff}
 footer{text-align:center;font-size:13px;opacity:.85;padding:0 16px 28px;max-width:520px;margin:0 auto}
 @media(prefers-reduced-motion:reduce){li{transition:none}html{scroll-behavior:auto}}
 </style>
@@ -74,10 +77,25 @@ lista.innerHTML = produtos.sort((a, b) => b.n - a.n).map(p => `
     <div>
       <span class="num">#${dois(p.n)}</span>
       <h2>${esc(p.nome)}</h2>
-      ${p.link ? `<a class="btn" href="${esc(p.link)}" rel="noopener">Ver na Shopee</a>` : `<span class="btn">Link chegando em breve</span>`}
+      ${p.link ? `<a class="btn" href="${esc(p.link)}" rel="noopener">Ver na Shopee</a><button type="button" class="copiar" data-link="${esc(p.link)}">Copiar link</button>` : `<span class="btn">Link chegando em breve</span>`}
     </div>
   </li>`).join('');
 let t;
+const copiarTexto = async txt => {
+  try { await navigator.clipboard.writeText(txt); return true; } catch (e) {
+    const ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {}
+    ta.remove(); return ok;
+  }
+};
+lista.addEventListener('click', async e => {
+  const b = e.target.closest('button.copiar'); if (!b) return;
+  const ok = await copiarTexto(b.dataset.link);
+  b.textContent = ok ? 'Link copiado!' : b.dataset.link;
+  b.classList.toggle('ok', ok);
+  setTimeout(() => { b.textContent = 'Copiar link'; b.classList.remove('ok'); }, ok ? 2000 : 8000);
+});
 const achar = () => {
   document.querySelectorAll('li.achado').forEach(e => e.classList.remove('achado'));
   const v = parseInt(q.value.replace(/\D/g, ''), 10);
