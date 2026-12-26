@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>achou.levou: links da bio</title>
-<meta name="claude:search" content="Página de links da bio do perfil de achadinhos achou.levou, no estilo Linktree. Lista os produtos numerados que aparecem nos vídeos, cada um com foto e botão para abrir o produto na Shopee. Tem campo para buscar pelo número do vídeo e o mascote Sacolinha Achou, uma sacola amarela sobre fundo roxo.">
+<meta name="claude:search" content="Página de links da bio do perfil de achadinhos achou.levou, no estilo Linktree. Lista os produtos numerados que aparecem nos vídeos, cada um com foto e botão para abrir o produto na Shopee. Tem campo para buscar pelo número do vídeo ou por palavras do produto e o mascote Sacolinha Achou, uma sacola amarela sobre fundo roxo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -26,6 +26,7 @@ input:focus{outline:3px solid #fff;outline-offset:2px}
 .msg{min-height:24px;margin:8px 0 6px;font-weight:500;color:var(--amarelo)}
 ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
 li{background:var(--card);color:var(--tinta);border-radius:20px;padding:12px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;scroll-margin-top:16px;transition:box-shadow .3s}
+li[hidden]{display:none}
 li.achado{box-shadow:0 0 0 5px var(--amarelo)}
 li img{width:96px;height:96px;border-radius:14px;object-fit:cover;display:block}
 .num{display:inline-block;background:var(--roxo);color:var(--amarelo);font-weight:900;border-radius:8px;padding:0 8px;font-size:15px}
@@ -50,31 +51,32 @@ footer{text-align:center;font-size:13px;opacity:.85;padding:0 16px 28px;max-widt
   <img class="mascote" src="img/mascote.png" alt="Sacolinha Achou, uma sacola amarela sorrindo e acenando">
 </header>
 <main>
-  <label for="q">Digite o número do vídeo</label>
-  <div class="busca"><input id="q" inputmode="numeric" autocomplete="off" placeholder="Ex.: 5"></div>
+  <label for="q">Pesquise pelo número do vídeo ou pelo que procura</label>
+  <div class="busca"><input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Ex.: 5, ovo, limpeza"></div>
   <p class="msg" id="msg" aria-live="polite"></p>
   <ul id="lista"></ul>
 </main>
 <footer>Links de afiliado da Shopee: se você comprar por eles, eu posso ganhar uma comissão, sem nenhum custo a mais para você. Preço e estoque podem mudar na Shopee.</footer>
 <script>
 {
-/* PRODUTOS: para acrescentar um vídeo novo, copie uma linha e troque número, nome, link e foto. Link vazio = "link em breve". */
+/* PRODUTOS: para acrescentar um vídeo novo, copie uma linha e troque número, nome, desc (palavras para a busca), link e foto. Link vazio = "link em breve". */
 const produtos = [
-  {n: 9, nome: "Tela de projeção 135 x 100 cm (só a tela, sem projetor)", link: "https://s.shopee.com.br/6q3LsGqakX", foto: "img/p9.jpg"},
-  {n: 8, nome: "Papel de parede adesivo de tijolinho", link: "https://s.shopee.com.br/AKd7OKJKz2", foto: "img/p8.jpg"},
-  {n: 7, nome: "Boneco do Doutor Destino (10 cm)", link: "https://s.shopee.com.br/1LiISfh5sG", foto: "img/p7.jpg"},
-  {n: 6, nome: "Copo térmico GTA 6 (473 ml)", link: "https://s.shopee.com.br/50bapA08Mi", foto: "img/p6.jpg"},
-  {n: 5, nome: "Óculos de sol esportivo", link: "https://s.shopee.com.br/1BOhyn0vte", foto: "img/p5.jpg"},
-  {n: 4, nome: "Cozedor de ovos elétrico", link: "https://s.shopee.com.br/30qWRPeZ6c", foto: "img/p4.jpg"},
-  {n: 3, nome: "Mop giratório com balde", link: "", foto: "img/p3.jpg"},
-  {n: 2, nome: "Processador de alho elétrico", link: "", foto: "img/p2.jpg"},
-  {n: 1, nome: "Luminária com sensor de presença", link: "", foto: "img/p1.jpg"},
+  {n: 9, nome: "Tela de projeção 135 x 100 cm (só a tela, sem projetor)", desc: "telão cinema em casa filme projetor parede branca sala quarto", link: "https://s.shopee.com.br/6q3LsGqakX", foto: "img/p9.jpg"},
+  {n: 8, nome: "Papel de parede adesivo de tijolinho", desc: "tijolo tijolinho decoração parede sala quarto adesivo autocolante casa", link: "https://s.shopee.com.br/AKd7OKJKz2", foto: "img/p8.jpg"},
+  {n: 7, nome: "Boneco do Doutor Destino (10 cm)", desc: "marvel vilão action figure colecionável brinquedo presente boneco", link: "https://s.shopee.com.br/1LiISfh5sG", foto: "img/p7.jpg"},
+  {n: 6, nome: "Copo térmico GTA 6 (473 ml)", desc: "copo garrafa caneca térmica bebida café gelado jogo game presente", link: "https://s.shopee.com.br/50bapA08Mi", foto: "img/p6.jpg"},
+  {n: 5, nome: "Óculos de sol esportivo", desc: "óculos sol esporte bike ciclismo corrida proteção uv", link: "https://s.shopee.com.br/1BOhyn0vte", foto: "img/p5.jpg"},
+  {n: 4, nome: "Cozedor de ovos elétrico", desc: "ovo ovos cozinha café da manhã eletrodoméstico", link: "https://s.shopee.com.br/30qWRPeZ6c", foto: "img/p4.jpg"},
+  {n: 3, nome: "Mop giratório com balde", desc: "mop rodo balde limpeza casa chão faxina", link: "", foto: "img/p3.jpg"},
+  {n: 2, nome: "Processador de alho elétrico", desc: "alho cebola cozinha triturador picador mini processador eletrodoméstico", link: "", foto: "img/p2.jpg"},
+  {n: 1, nome: "Luminária com sensor de presença", desc: "lâmpada luz led sensor presença armário corredor escada sem fio recarregável", link: "", foto: "img/p1.jpg"},
 ];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sem = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const dois = n => String(n).padStart(2, '0');
 const lista = document.getElementById('lista'), q = document.getElementById('q'), msg = document.getElementById('msg');
 lista.innerHTML = produtos.sort((a, b) => b.n - a.n).map(p => `
-  <li id="p${dois(p.n)}">
+  <li id="p${dois(p.n)}" data-busca="${esc(sem(p.nome + ' ' + (p.desc || '')))}">
     <img src="${esc(p.foto)}" alt="${esc(p.nome)}" loading="lazy">
     <div>
       <span class="num">#${dois(p.n)}</span>
@@ -99,14 +101,23 @@ lista.addEventListener('click', async e => {
   setTimeout(() => { b.textContent = 'Copiar link'; b.classList.remove('ok'); }, ok ? 2000 : 8000);
 });
 const achar = () => {
-  document.querySelectorAll('li.achado').forEach(e => e.classList.remove('achado'));
-  const v = parseInt(q.value.replace(/\D/g, ''), 10);
-  if (!v) { msg.textContent = ''; return; }
-  const el = document.getElementById('p' + dois(v));
-  if (!el) { msg.textContent = 'Ainda não tem o #' + dois(v) + ' aqui. Confere o número no vídeo!'; return; }
-  msg.textContent = 'Achou! É o #' + dois(v) + ':';
-  el.classList.add('achado');
-  el.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center'});
+  const itens = [...lista.children];
+  itens.forEach(e => { e.classList.remove('achado'); e.hidden = false; });
+  const txt = q.value.trim();
+  if (!txt) { msg.textContent = ''; return; }
+  if (/^#?\d+$/.test(txt)) {
+    const v = parseInt(txt.replace(/\D/g, ''), 10);
+    const el = document.getElementById('p' + dois(v));
+    if (!el) { msg.textContent = 'Ainda não tem o #' + dois(v) + ' aqui. Confere o número no vídeo!'; return; }
+    msg.textContent = 'Achou! É o #' + dois(v) + ':';
+    el.classList.add('achado');
+    el.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center'});
+    return;
+  }
+  const palavras = sem(txt).split(/\s+/).filter(Boolean);
+  let achados = 0;
+  itens.forEach(e => { const ok = palavras.every(w => e.dataset.busca.includes(w)); e.hidden = !ok; if (ok) achados++; });
+  msg.textContent = achados ? (achados === 1 ? 'Achou 1 produto:' : 'Achou ' + achados + ' produtos:') : 'Não achei nada com "' + txt + '". Tenta outra palavra ou o número do vídeo.';
 };
 q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(achar, 500); });
 q.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(t); achar(); q.blur(); } });
